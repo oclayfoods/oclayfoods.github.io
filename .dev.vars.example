@@ -1,0 +1,8 @@
+# Used by START-WEBSITE.bat on your computer. Never upload .dev.vars to GitHub.
+# Admin page password (change it):
+ADMIN_PASSWORD=oclay@123
+
+# Cashfree: Dashboard > Developers > API Keys. Use TEST keys with sandbox first.
+CASHFREE_APP_ID=
+CASHFREE_SECRET_KEY=
+CASHFREE_ENV=sandbox
