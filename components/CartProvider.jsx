@@ -13,7 +13,7 @@ export function CartProvider({ children }) {
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState(null);
-  // Live prices from the admin page (falls back to data/products.json, e.g. in `npm run dev`)
+  // Live prices from the admin page (falls back to data/products.js, e.g. in `npm run dev`)
   const [catalog, setCatalog] = useState(baseCatalog);
 
   useEffect(() => {

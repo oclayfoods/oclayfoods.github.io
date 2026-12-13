@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
 import { validateCustomer, priceItems, makeReceipt, buildNotes, hmacHex } from "../lib/order.js";
 
-const catalog = JSON.parse(readFileSync(new URL("../data/products.json", import.meta.url)));
+import catalog from "../data/products.js";
 const goodCustomer = { name: "Ravi Kumar", phone: "+91 98480 22338", email: "", address: "Plot 12, Road 3", city: "Bachupally", district: "Medchal-Malkajgiri", state: "Telangana", pincode: "500090" };
 
 test("prices come from catalog, not the browser", () => {

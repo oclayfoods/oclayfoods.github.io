@@ -62,7 +62,7 @@ Live: **https://oclay.co.in/admin/** (phone lo kuda) · Computer: `START-WEBSITE
 
 | Marchalsindi | File |
 |---|---|
-| Default prices, **kotha pack sizes / products**, product text | `data/products.json` |
+| Default prices, **kotha pack sizes / products**, product text | `data/products.js` |
 | Built-in recipes (admin lo edit cheyochu) | `data/recipes.js` |
 | Phone, email, address, social links | `lib/site.js` |
 | Colours, fonts | `app/globals.css` (`@theme`) |
@@ -111,7 +111,7 @@ START-WEBSITE.bat          double-click: full website + admin (localhost:8788)
 DESIGN-MODE.bat            double-click: fast design editing (localhost:3000)
 app/            pages (prathi folder = okka URL)
 components/     design parts
-data/           products.json (default prices), recipes.js
+data/           products.js (default prices), recipes.js
 lib/            helpers, order + Cashfree + pricing logic
 functions/       server: payments, prices, content, media uploads (/api/...), /media/ files
 public/         images, lab reports, QR codes, old-link redirects
