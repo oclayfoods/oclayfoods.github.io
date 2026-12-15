@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import PageHero from "../PageHero";
 import Reveal, { SectionTitle } from "../Reveal";
 import { FarmToKitchen, PromiseBand } from "../home/HomeSections";
 import { img } from "@/lib/site";
+import { useContent } from "../ContentProvider";
+import { MediaBlock } from "../MediaShow";
 import { FlaskIcon, LeafIcon, ShieldIcon, UsersIcon } from "../Icons";
 
 const VALUES = [
@@ -13,11 +17,12 @@ const VALUES = [
 ];
 
 export default function AboutView() {
+  const { mediaFor } = useContent();
   return (
     <>
       <PageHero te="మా గురించి" title="About OCLAY Foods" text="A Hyderabad food company making spices, masalas and everyday cooking essentials you can trust." crumbs={[{ label: "About" }]} />
       <section className="container-x grid items-center gap-12 pt-4 lg:grid-cols-2">
-        <Reveal><img src={img("products/chilli-powder/hero", 1600)} alt="A farmer harvesting red chillies" className="w-full rounded-[32px] shadow-card" /></Reveal>
+        <Reveal><MediaBlock items={mediaFor("about.hero", [{ type: "image", src: img("products/chilli-powder/hero", 1600), alt: "A farmer harvesting red chillies" }])} alt="OCLAY Foods" className="rounded-[32px] shadow-card" eager /></Reveal>
         <Reveal delay={0.1}>
           <p className="eyebrow-te text-xl text-chilli" lang="te">మా కథ</p>
           <h2 className="text-4xl font-extrabold md:text-5xl">Authentic taste, food you can trust</h2>

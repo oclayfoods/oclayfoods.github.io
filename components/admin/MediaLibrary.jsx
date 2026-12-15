@@ -17,7 +17,10 @@ function Thumb({ f }) {
 }
 
 // The media library. With onPick it works as a picker (click a file to choose it).
-export default function MediaLibrary({ token, onPick, kind = "any", onAuthError }) {
+export default function MediaLibrary({ token, onPick, onPickMany, kind = "any", onAuthError }) {
+  const multi = Boolean(onPickMany);
+  const [sel, setSel] = useState([]); // multi-pick: chosen files in order
+  const toggle = (f) => setSel((cur) => (cur.some((x) => x.key === f.key) ? cur.filter((x) => x.key !== f.key) : [...cur, f]));
   const [files, setFiles] = useState(null);
   const [error, setError] = useState("");
   const [uploads, setUploads] = useState([]); // {id, name, pct, error}
@@ -35,7 +38,7 @@ export default function MediaLibrary({ token, onPick, kind = "any", onAuthError 
   const addFiles = async (fileList) => {
     // copy first: the file input is cleared right after this call starts
     const list = Array.from(fileList);
-    const pickAfterUpload = Boolean(onPick) && list.length === 1;
+    const pickAfterUpload = !multi && Boolean(onPick) && list.length === 1;
     for (const file of list) {
       const id = `${file.name}-${Date.now()}-${Math.random()}`;
       if (!MEDIA_TYPES[file.type]) { setUploads((u) => [...u, { id, name: file.name, pct: 0, error: "Only photos (JPG, PNG, WebP, GIF) and videos (MP4, WebM, MOV)." }]); continue; }
@@ -46,6 +49,7 @@ export default function MediaLibrary({ token, onPick, kind = "any", onAuthError 
         setUploads((u) => u.filter((x) => x.id !== id));
         setFiles((cur) => [{ ...f, uploaded: new Date().toISOString() }, ...(cur || [])]);
         if (pickAfterUpload) onPick(f.url, f);
+        if (multi) setSel((cur) => [...cur, f]);
       } catch (e) {
         if (e.status === 401) onAuthError?.();
         setUploads((u) => u.map((x) => (x.id === id ? { ...x, error: e.message } : x)));
@@ -75,7 +79,7 @@ export default function MediaLibrary({ token, onPick, kind = "any", onAuthError 
     >
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => input.current?.click()} className="btn btn-red btn-sm"><PlusIcon className="size-4" /> Upload photos / videos</button>
-        <input ref={input} type="file" accept={kind === "video" ? "video/*" : kind === "image" ? "image/*" : ACCEPT} multiple={!onPick} className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={input} type="file" accept={kind === "video" ? "video/*" : kind === "image" ? "image/*" : ACCEPT} multiple={multi || !onPick} className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         <span className="text-sm text-ink-2">or drag and drop here · max {MAX_UPLOAD_MB} MB each</span>
         {kind === "any" && (
           <div className="ml-auto flex gap-1 rounded-full bg-mint p-1">
@@ -113,15 +117,17 @@ export default function MediaLibrary({ token, onPick, kind = "any", onAuthError 
           <AnimatePresence initial={false}>
             {shown.map((f) => (
               <motion.li key={f.key} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-line">
-                <button type="button" disabled={!onPick} onClick={() => onPick?.(f.url, f)} className={`relative block aspect-square w-full overflow-hidden bg-mint ${onPick ? "cursor-pointer hover:opacity-90" : "cursor-default"}`} aria-label={onPick ? `Choose ${f.name}` : f.name}>
+                <button type="button" disabled={!onPick && !multi} onClick={() => (multi ? toggle(f) : onPick?.(f.url, f))} aria-pressed={multi ? sel.some((x) => x.key === f.key) : undefined}
+                  className={`relative block aspect-square w-full overflow-hidden bg-mint ${onPick || multi ? "cursor-pointer hover:opacity-90" : "cursor-default"} ${multi && sel.some((x) => x.key === f.key) ? "ring-4 ring-inset ring-leaf" : ""}`} aria-label={onPick || multi ? `Choose ${f.name}` : f.name}>
                   <Thumb f={f} />
                   {isVideo(f.type || f.url) && <span className="chip absolute left-2 top-2 bg-ink/80 text-white">▶ Video</span>}
-                  {onPick && <span className="absolute inset-x-2 bottom-2 rounded-full bg-white/95 py-1 text-center text-sm font-bold opacity-0 shadow transition group-hover:opacity-100">Choose</span>}
+                  {multi && sel.some((x) => x.key === f.key) && <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-leaf font-display text-sm font-extrabold text-white shadow">{sel.findIndex((x) => x.key === f.key) + 1}</span>}
+                  {onPick && !multi && <span className="absolute inset-x-2 bottom-2 rounded-full bg-white/95 py-1 text-center text-sm font-bold opacity-0 shadow transition group-hover:opacity-100">Choose</span>}
                 </button>
                 <div className="p-2">
                   <p className="truncate text-sm font-semibold" title={f.name}>{f.name}</p>
                   <p className="text-xs text-ink-2">{fmtBytes(f.size)}</p>
-                  {!onPick && (
+                  {!onPick && !multi && (
                     <div className="mt-2 flex gap-1">
                       <button type="button" onClick={() => copy(f)} className="flex-1 rounded-full bg-mint py-1 text-xs font-bold">{copied === f.key ? <span className="inline-flex items-center gap-1"><CheckIcon className="size-3" /> Copied</span> : "Copy link"}</button>
                       <button type="button" onClick={() => remove(f)} className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-chilli-dark">Delete</button>
@@ -133,12 +139,18 @@ export default function MediaLibrary({ token, onPick, kind = "any", onAuthError 
           </AnimatePresence>
         </ul>
       )}
+      {multi && (
+        <div className="sticky bottom-0 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 p-3 shadow-card ring-1 ring-line backdrop-blur">
+          <span className="text-sm font-semibold text-ink-2">{sel.length ? `${sel.length} selected — they will be added in this order` : "Tap photos/videos to select. You can choose many."}</span>
+          <button type="button" disabled={!sel.length} onClick={() => onPickMany(sel)} className="btn btn-green btn-sm disabled:opacity-40">Add {sel.length || ""} selected</button>
+        </div>
+      )}
     </div>
   );
 }
 
 // Pop-up picker used by banners, product photos and recipes.
-export function MediaPicker({ token, open, onClose, onPick, kind = "any", title = "Choose a file", onAuthError }) {
+export function MediaPicker({ token, open, onClose, onPick, onPickMany, kind = "any", title = "Choose a file", onAuthError }) {
   useEffect(() => {
     if (!open) return;
     const f = (e) => e.key === "Escape" && onClose();
@@ -156,7 +168,9 @@ export function MediaPicker({ token, open, onClose, onPick, kind = "any", title 
               <h2 className="text-2xl font-extrabold">{title}</h2>
               <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full border-2 border-line" aria-label="Close"><CloseIcon /></button>
             </div>
-            <MediaLibrary token={token} kind={kind} onAuthError={onAuthError} onPick={(url, f) => { onPick(url, f); onClose(); }} />
+            <MediaLibrary token={token} kind={kind} onAuthError={onAuthError}
+              onPick={onPickMany ? undefined : (url, f) => { onPick(url, f); onClose(); }}
+              onPickMany={onPickMany ? (files) => { onPickMany(files); onClose(); } : undefined} />
           </motion.div>
         </motion.div>
       )}

@@ -13,6 +13,7 @@ import { money, img } from "@/lib/site";
 import { MAX_QTY } from "@/lib/cart-math";
 import { CheckIcon, DocIcon, FlaskIcon, TruckIcon, ShieldIcon, LeafIcon } from "./Icons";
 import { Chilli, Leaf, Seeds } from "./Decor";
+import { MediaBlock } from "./MediaShow";
 
 const TABS = [
   { id: "about", label: "About" },
@@ -23,7 +24,7 @@ const TABS = [
 export default function ProductDetail({ product }) {
   const p = useLiveProduct(product);
   const shipping = useShipping();
-  const { packSrc, hasCustomPack } = useContent();
+  const { packSrc, hasCustomPack, mediaFor } = useContent();
   const router = useRouter();
   const { add } = useCart();
   const [variantId, setVariantId] = useState(p.variants[0].id);
@@ -33,11 +34,13 @@ export default function ProductDetail({ product }) {
   const [zoom, setZoom] = useState({ on: false, x: 50, y: 50 });
   const v = p.variants.find((x) => x.id === variantId) || p.variants[0];
   const oos = v.inStock === false;
-  const gallery = [
-    { base: p.images.pack, alt: `OCLAY ${p.name} packs`, custom: hasCustomPack(p) ? packSrc(p) : null },
-    { base: p.images.hero, alt: `${p.name} in a bowl` },
-    { base: p.images.farm, alt: `How OCLAY ${p.name} is made` },
-  ];
+  const gallery = mediaFor(`product.${p.slug}.gallery`, [
+    { type: "image", src: hasCustomPack(p) ? packSrc(p) : img(p.images.pack, 1600), alt: `OCLAY ${p.name} packs` },
+    { type: "image", src: img(p.images.hero, 1600), alt: `${p.name} in a bowl` },
+    { type: "image", src: img(p.images.farm, 1600), alt: `How OCLAY ${p.name} is made` },
+  ]);
+  const madeMedia = mediaFor(`product.${p.slug}.made`, [{ type: "image", src: img(p.images.farm), alt: `How OCLAY ${p.name} is made` }]);
+  const shown = gallery[Math.min(imgIdx, gallery.length - 1)];
   const clampQty = (n) => Math.max(1, Math.min(MAX_QTY, n));
 
   const buyNow = () => { if (oos) return; add(variantId, qty, { silent: true }); router.push("/checkout/"); };
@@ -60,7 +63,7 @@ export default function ProductDetail({ product }) {
             {/* gallery */}
             <div className="lg:sticky lg:top-28">
               <div
-                className="relative aspect-square cursor-zoom-in overflow-hidden rounded-[36px] bg-white shadow-card ring-1 ring-black/5"
+                className={`relative aspect-square ${shown.type === "video" ? "" : "cursor-zoom-in"} overflow-hidden rounded-[36px] bg-white shadow-card ring-1 ring-black/5`}
                 onPointerMove={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
                   setZoom({ on: true, x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
@@ -68,10 +71,14 @@ export default function ProductDetail({ product }) {
                 onPointerLeave={() => setZoom((z) => ({ ...z, on: false }))}
               >
                 <AnimatePresence mode="wait">
+                  {shown.type === "video" ? (
+                    <motion.video key={imgIdx} src={shown.src} className="size-full object-cover" muted autoPlay loop playsInline controls
+                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-label={shown.alt || `${p.name} video`} />
+                  ) : (
                   <motion.img
                     key={imgIdx}
-                    src={gallery[imgIdx].custom || img(gallery[imgIdx].base, 1600)}
-                    alt={gallery[imgIdx].alt}
+                    src={shown.src}
+                    alt={shown.alt || `OCLAY ${p.name}`}
                     className="size-full object-cover transition-transform duration-200"
                     style={{ transformOrigin: `${zoom.x}% ${zoom.y}%`, transform: zoom.on ? "scale(1.6)" : "scale(1)" }}
                     initial={{ opacity: 0 }}
@@ -79,24 +86,27 @@ export default function ProductDetail({ product }) {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3 }}
                   />
+                  )}
                 </AnimatePresence>
                 {p.labReport && <span className="chip absolute left-5 top-5 bg-white text-leaf shadow"><FlaskIcon className="size-4" /> Lab-tested batch</span>}
               </div>
-              <div className="mt-4 flex gap-3">
+              {gallery.length > 1 && <div className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1">
                 {gallery.map((g, i) => (
                   <button
-                    key={g.base}
+                    key={g.src + i}
                     type="button"
                     onClick={() => setImgIdx(i)}
                     aria-label={`Show image ${i + 1}`}
                     aria-pressed={i === imgIdx}
-                    className={`size-20 overflow-hidden rounded-2xl ring-2 transition md:size-24 ${i === imgIdx ? "ring-[var(--accent)] ring-offset-2" : "ring-transparent opacity-75 hover:opacity-100"}`}
+                    className={`relative size-20 shrink-0 overflow-hidden rounded-2xl ring-2 transition md:size-24 ${i === imgIdx ? "ring-[var(--accent)] ring-offset-2" : "ring-transparent opacity-75 hover:opacity-100"}`}
                     style={{ "--accent": p.accent }}
                   >
-                    <img src={g.custom || img(g.base)} alt="" className="size-full object-cover" />
+                    {g.type === "video" ? (
+                      <><video src={g.src} className="size-full object-cover" muted playsInline preload="metadata" /><span className="absolute inset-0 grid place-items-center text-2xl text-white drop-shadow">▶</span></>
+                    ) : <img src={g.src} alt="" className="size-full object-cover" />}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
 
             {/* buy box */}
@@ -184,7 +194,7 @@ export default function ProductDetail({ product }) {
             </motion.div>
           </AnimatePresence>
           <div className="relative">
-            <img src={img(p.images.farm)} alt={`How OCLAY ${p.name} is made`} className="w-full rounded-[28px] shadow-card" loading="lazy" />
+            <MediaBlock items={madeMedia} alt={`How OCLAY ${p.name} is made`} className="rounded-[28px] shadow-card" />
             <Seeds className="pointer-events-none absolute -bottom-6 -left-6 w-20" />
           </div>
         </div>

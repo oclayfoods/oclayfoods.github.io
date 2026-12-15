@@ -50,6 +50,7 @@ Live: **https://oclay.co.in/admin/** (phone lo kuda) · Computer: `START-WEBSITE
 | **Prices & stock** | Prathi pack price, MRP (strike-through % off), stock on/off · delivery charge · WhatsApp **payment link** create |
 | **Banners & sections** | Home page prathi section **on/off** · **Big banner**: photos / GIF / **videos**, okati kanna ekkuva aithe slider, phone version, click link, prathi banner on/off, order marchadam · **Top red strip** messages · **Product photos** marchadam |
 | **Recipes** | Kotha recipe add / edit / delete / hide / order · photo · **video** (upload leda YouTube link) · **button link** (Instagram reel, YouTube…) · products used, ingredients, steps |
+| **Photos & videos** | **"From the farm to your kitchen"** steps: entha steps kavalante antha (1–12), title / text / colour, prathi step ki photo, GIF, video leda chala (slideshow) · **About, Distributors page photos** · prathi product page **gallery** (chala photos + videos) and **"how it is made"** photo. Okati pedithe adi okkate, rendu paina pedithe slideshow. "Go back to the built-in photo" tho paatadi. |
 | **Media library** | Photos (JPG, PNG, WebP, GIF) and videos (MP4, WebM, MOV) upload — max 95 MB each, drag & drop · preview · link copy · delete |
 
 - Marchi **Save** nokkagane website lo 1 minute lo vastundi.

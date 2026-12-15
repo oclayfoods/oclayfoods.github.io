@@ -8,6 +8,8 @@ import { DEFAULT_BANNER, DEFAULT_ANNOUNCEMENTS, builtInRecipes } from "@/lib/con
 import { api } from "../admin/adminApi";
 import ContentEditor from "../admin/ContentEditor";
 import RecipesEditor from "../admin/RecipesEditor";
+import PhotosEditor from "../admin/PhotosEditor";
+import { DEFAULT_FARM_STEPS } from "@/data/steps";
 import MediaLibrary from "../admin/MediaLibrary";
 
 const TOKEN_KEY = "oclay-admin-token";
@@ -128,6 +130,7 @@ function Login({ onToken }) {
 const TABS = [
   { id: "prices", label: "Prices & stock" },
   { id: "content", label: "Banners & sections" },
+  { id: "photos", label: "Photos & videos" },
   { id: "recipes", label: "Recipes" },
   { id: "media", label: "Media library" },
 ];
@@ -139,6 +142,8 @@ function toContentDraft(c) {
     banners: c.banners ? c.banners.map((b) => ({ ...b })) : [{ ...DEFAULT_BANNER }],
     announcements: c.announcements ? [...c.announcements] : [...DEFAULT_ANNOUNCEMENTS],
     productImages: { ...(c.productImages || {}) },
+    farmSteps: (c.farmSteps || DEFAULT_FARM_STEPS).map((st) => ({ ...st, media: [...(st.media || [])] })),
+    media: Object.fromEntries(Object.entries(c.media || {}).map(([k, v]) => [k, [...v]])),
     recipes: (c.recipes || builtInRecipes()).map(({ builtIn, ...r }) => ({ ...r, video: { ...(r.video || { type: "none", src: "" }) }, link: { ...(r.link || { label: "", url: "" }) }, uses: [...(r.uses || [])], ingredients: [...(r.ingredients || [])], steps: [...(r.steps || [])] })),
   };
 }
@@ -256,7 +261,7 @@ export default function AdminView() {
         </div>
         <nav className="container-x no-scrollbar flex gap-1 overflow-x-auto pb-2" aria-label="Admin sections">
           {TABS.map((t) => {
-            const dot = (t.id === "prices" && changes > 0) || ((t.id === "content" || t.id === "recipes") && contentDirty);
+            const dot = (t.id === "prices" && changes > 0) || ((t.id === "content" || t.id === "recipes" || t.id === "photos") && contentDirty);
             return (
               <button key={t.id} type="button" onClick={() => switchTab(t.id)} aria-current={tab === t.id ? "page" : undefined}
                 className={`relative shrink-0 rounded-full px-4 py-2 font-display font-bold transition ${tab === t.id ? "bg-chilli text-white" : "text-ink-2 hover:bg-mint"}`}>
@@ -288,6 +293,8 @@ export default function AdminView() {
           <div className="mt-10 grid gap-4">{[0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-[26px] bg-white" />)}</div>
         ) : tab === "content" ? (
           <ContentEditor draft={cDraft} setDraft={setCDraft} token={token} onAuthError={authError} />
+        ) : tab === "photos" ? (
+          <PhotosEditor draft={cDraft} setDraft={setCDraft} token={token} onAuthError={authError} />
         ) : tab === "recipes" ? (
           <RecipesEditor draft={cDraft} setDraft={setCDraft} token={token} onAuthError={authError} />
         ) : tab === "media" ? (

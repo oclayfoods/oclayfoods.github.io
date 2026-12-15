@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { useContent } from "../ContentProvider";
 import { toSrc, recipeHref } from "@/lib/content";
+import MediaShow from "../MediaShow";
 import { products, getProduct, img, SITE } from "@/lib/site";
 import Reveal, { SectionTitle } from "../Reveal";
 import { Chilli, Leaf, Seeds, StarAnise, Squiggle, Turmeric } from "../Decor";
@@ -137,15 +138,11 @@ export function LabScan() {
 }
 
 /* ---------- Farm to kitchen ---------- */
-const STEPS = [
-  { title: "Sourced from farmers", text: "Chillies, turmeric and seeds from trusted growers.", image: "products/chilli-powder/hero", color: "#D92D20" },
-  { title: "Cleaned and sorted", text: "Stones, dust and stems are removed by hand and machine.", image: "products/coriander-powder/hero", color: "#2F8F3A" },
-  { title: "Ground in small batches", text: "Slow grinding keeps the colour and aroma natural.", image: "products/turmeric-powder/hero", color: "#E89B00" },
-  { title: "Tested in a lab", text: "Each batch is tested before it is packed.", image: "products/turmeric-powder", color: "#0D4F26" },
-  { title: "Sealed and delivered", text: "Packed hygienically and sent to your door.", image: "products/chilli-powder", color: "#8A3B12" },
-];
-
 export function FarmToKitchen() {
+  const { farmSteps: steps } = useContent();
+  const n = steps.length;
+  const oneRow = n <= 5;
+  const words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 60%"] });
   const line = useTransform(scrollYProgress, [0, 1], [0, 1]);
@@ -154,19 +151,23 @@ export function FarmToKitchen() {
       <Chilli className="pointer-events-none absolute -left-6 top-24 w-32 -rotate-12 opacity-90" />
       <StarAnise className="pointer-events-none absolute right-[3%] top-10 w-16 animate-spin-slow" />
       <div className="container-x">
-        <SectionTitle te="పొలం నుండి వంటింటి వరకు" title="From the farm to your kitchen" text="How every OCLAY pack is made, in five careful steps." />
+        <SectionTitle te="పొలం నుండి వంటింటి వరకు" title="From the farm to your kitchen" text={`How every OCLAY pack is made, in ${words[n - 1] || n} careful step${n === 1 ? "" : "s"}.`} />
         <div className="relative mt-14">
-          <div className="absolute left-0 right-0 top-[27px] hidden h-1.5 rounded-full bg-line lg:block" />
-          <motion.div className="absolute left-0 right-0 top-[27px] hidden h-1.5 origin-left rounded-full bg-gradient-to-r from-chilli via-haldi to-leaf lg:block" style={{ scaleX: line }} />
-          <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
-            {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={0.08 * i} className="w-[76vw] max-w-[300px] shrink-0 snap-start lg:w-auto">
+          {oneRow && n > 1 && (
+            <>
+              <div className="absolute left-0 right-0 top-[27px] hidden h-1.5 rounded-full bg-line lg:block" />
+              <motion.div className="absolute left-0 right-0 top-[27px] hidden h-1.5 origin-left rounded-full bg-gradient-to-r from-chilli via-haldi to-leaf lg:block" style={{ scaleX: line }} />
+            </>
+          )}
+          <ol className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-y-10 lg:overflow-visible lg:px-0" style={{ "--cols": Math.min(n, 5) }}>
+            {steps.map((s, i) => (
+              <Reveal as="li" key={s.id || i} delay={0.08 * i} className="w-[76vw] max-w-[300px] shrink-0 snap-start lg:w-auto">
                 <span className="relative z-10 grid size-14 place-items-center rounded-full font-display text-2xl font-extrabold text-white ring-8 ring-white" style={{ background: s.color }}>{i + 1}</span>
                 <div className="mt-5 overflow-hidden rounded-[24px] bg-white shadow-card ring-1 ring-black/5">
-                  <img src={img(s.image)} alt="" className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                  <MediaShow items={s.media} className="aspect-[4/3] w-full bg-mint" alt={s.title} />
                   <div className="p-4">
                     <h3 className="text-xl font-extrabold">{s.title}</h3>
-                    <p className="mt-1 text-[0.95rem] text-ink-2">{s.text}</p>
+                    {s.text && <p className="mt-1 text-[0.95rem] text-ink-2">{s.text}</p>}
                   </div>
                 </div>
               </Reveal>

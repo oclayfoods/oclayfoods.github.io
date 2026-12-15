@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { mergeContent, liveBanners, liveRecipes } from "@/lib/content";
 import { img } from "@/lib/site";
+import { DEFAULT_FARM_STEPS } from "@/data/steps";
 
 const Ctx = createContext(null);
 
@@ -31,6 +32,9 @@ export function ContentProvider({ children }) {
     // product pack photo: uploaded photo from admin, else the built-in one
     packSrc: (p, size = 800) => content.productImages?.[p.slug] || img(p.images.pack, size),
     hasCustomPack: (p) => Boolean(content.productImages?.[p.slug]),
+    farmSteps: content.farmSteps || DEFAULT_FARM_STEPS,
+    // photos/videos for a page spot (see mediaSlots in lib/content.js), else the built-in ones
+    mediaFor: (id, fallback = []) => (content.media?.[id]?.length ? content.media[id] : fallback),
   }), [content, ready]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

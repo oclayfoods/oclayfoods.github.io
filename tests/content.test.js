@@ -125,3 +125,28 @@ test("media says clearly when R2 is not connected", async () => {
   assert.equal(res.status, 503);
   assert.match((await res.json()).error, /MEDIA/);
 });
+
+test("farm steps: any number (1-12), each with photos, GIFs or videos", () => {
+  const steps = Array.from({ length: 7 }, (_, i) => ({ title: `Step ${i + 1}`, text: "x", color: "#123456", media: [{ type: "image", src: "/media/uploads/2026-12/a.webp" }, { type: "video", src: "/media/uploads/2026-12/b.mp4" }] }));
+  const out = validateContent({ farmSteps: steps }, SLUGS);
+  assert.equal(out.farmSteps.length, 7);
+  assert.deepEqual(out.farmSteps[0].media.map((m) => m.type), ["image", "video"]);
+  assert.equal(validateContent({ farmSteps: null }, SLUGS).farmSteps, null);
+  assert.throws(() => validateContent({ farmSteps: [] }, SLUGS), /between 1 and 12/);
+  assert.throws(() => validateContent({ farmSteps: Array(13).fill({ title: "a" }) }, SLUGS), /between 1 and 12/);
+  assert.throws(() => validateContent({ farmSteps: [{ title: "" }] }, SLUGS), /title is required/);
+  assert.throws(() => validateContent({ farmSteps: [{ title: "a", media: [{ type: "image", src: "javascript:alert(1)" }] }] }, SLUGS), /uploaded file/);
+  assert.throws(() => validateContent({ farmSteps: [{ title: "a", media: Array(13).fill({ src: "/media/uploads/x.webp" }) }] }, SLUGS), /max 12/);
+});
+
+test("page media spots: only known spots are kept, empty ones dropped", () => {
+  const out = validateContent({ media: {
+    "about.hero": [{ type: "video", src: "/media/uploads/2026-12/farm.mp4" }],
+    "product.chilli-powder.gallery": [{ src: "/media/uploads/1.webp" }, { src: "/media/uploads/2.webp" }, { type: "video", src: "/media/uploads/3.mp4" }],
+    "product.chilli-powder.made": [],
+    "product.nope.gallery": [{ src: "/media/uploads/1.webp" }],
+    "random.spot": [{ src: "/media/uploads/1.webp" }],
+  } }, SLUGS);
+  assert.deepEqual(Object.keys(out.media).sort(), ["about.hero", "product.chilli-powder.gallery"]);
+  assert.equal(out.media["product.chilli-powder.gallery"][2].type, "video");
+});

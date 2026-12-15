@@ -6,6 +6,8 @@ import PageHero from "../PageHero";
 import Reveal, { SectionTitle } from "../Reveal";
 import { DISTRICTS } from "@/lib/regions";
 import { img, SITE } from "@/lib/site";
+import { useContent } from "../ContentProvider";
+import { MediaBlock } from "../MediaShow";
 import { CheckIcon, WhatsAppIcon, FlaskIcon, TruckIcon, UsersIcon, PlusIcon } from "../Icons";
 
 const WEB3FORMS_KEY = "c022eb2d-ea0b-4ee9-a58d-aa0f71a23600";
@@ -36,6 +38,7 @@ function Faq({ q, a }) {
 }
 
 export default function DistributorsView() {
+  const { mediaFor } = useContent();
   const [state, setState] = useState("");
   const [status, setStatus] = useState({ kind: "", text: "" });
   const [busy, setBusy] = useState(false);
@@ -88,7 +91,7 @@ export default function DistributorsView() {
       <section id="apply" className="container-x grid scroll-mt-28 items-start gap-10 pt-20 lg:grid-cols-[0.85fr_1.15fr]">
         <Reveal>
           <SectionTitle align="left" te="దరఖాస్తు" title="Distributor application" text="Tell us about your business. We reply within 24 to 48 business hours." />
-          <img src={img("distribution/distributor-banner", 1600)} alt="OCLAY distribution partner" className="mt-8 w-full rounded-[28px] shadow-card" loading="lazy" />
+          <MediaBlock items={mediaFor("distributors.banner", [{ type: "image", src: img("distribution/distributor-banner", 1600), alt: "OCLAY distribution partner" }])} alt="OCLAY distribution partner" className="mt-8 rounded-[28px] shadow-card" />
         </Reveal>
         <Reveal delay={0.1}>
           <form onSubmit={onSubmit} className="rounded-[30px] bg-white p-6 shadow-card ring-1 ring-black/5 md:p-8">
